@@ -62,5 +62,25 @@ fixtures = [
 # Created on install via before_install so permission rows are effective.
 before_install = "maxauto_custom.setup.setup_roles"
 
+# Ensure custom fields / client scripts exist after every migrate.
+# Idempotent; the same definitions are exported as app fixtures.
+after_migrate = "maxauto_custom.custom_fields.setup"
+
+# Freeze the specification revision + snapshot on purchasing item rows.
+# Fieldnames are identical across the three child tables so ERPNext's
+# standard get_mapped_doc mappers carry them through MR -> RFQ -> PO.
+doc_events = {
+	"Material Request": {
+		"validate": "maxauto.purchasing.specification_fields.validate",
+	},
+	"Request for Quotation": {
+		"validate": "maxauto.purchasing.specification_fields.validate",
+	},
+	"Purchase Order": {
+		"validate": "maxauto.purchasing.specification_fields.validate",
+	},
+}
+
+
 # Desk
 # Note: Desk menu items are added via Workspace shortcuts, not hooks

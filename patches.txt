@@ -1,0 +1,3 @@
+[post_model_sync]
+maxauto_custom.patches.v1_2.backfill_specification_revisions
+maxauto_custom.patches.v1_2.migrate_item_specification_text
