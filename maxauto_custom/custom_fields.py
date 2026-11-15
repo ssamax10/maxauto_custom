@@ -174,10 +174,33 @@ def relabel_legacy_fields():
             frappe.db.set_value("Custom Field", filters, "label", label, update_modified=False)
 
 
+def set_default_print_format():
+    """Point Request for Quotation's default print format at the app-shipped
+    standard format, replacing the legacy DB-installed copy if it was default.
+
+    Guarded: never overrides a deliberately chosen different format.
+    """
+    doctype = "Request for Quotation"
+    current = frappe.db.get_value("DocType", doctype, "default_print_format")
+    if current and current not in (None, "", "MaxAuto Request for Quotation", "RFQ Maxauto"):
+        return
+    if current == "RFQ Maxauto":
+        return
+    frappe.make_property_setter(
+        {
+            "doctype_or_field": "DocType",
+            "doctype": doctype,
+            "property": "default_print_format",
+            "value": "RFQ Maxauto",
+        }
+    )
+
+
 def setup():
     """after_migrate hook entry point - idempotent."""
     create_custom_fields(_custom_fields_dict(), ignore_validate=True, update=True)
     setup_client_scripts()
     relabel_legacy_fields()
+    set_default_print_format()
     frappe.db.commit()
 
