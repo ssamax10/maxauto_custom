@@ -11,6 +11,18 @@
   "item",
   "column_break_1",
   "is_active",
+  "revision_section",
+  "revision",
+  "revision_status",
+  "effective_from",
+  "column_break_rev1",
+  "effective_to",
+  "supersedes",
+  "column_break_rev2",
+  "approved_by",
+  "approved_on",
+  "specification_document",
+  "change_description",
   "specification_section",
   "material_type",
   "grade",
@@ -75,6 +87,73 @@
    "fieldname": "is_active",
    "fieldtype": "Check",
    "label": "Active"
+  },
+  {
+   "fieldname": "revision_section",
+   "fieldtype": "Section Break",
+   "label": "Revision Control"
+  },
+  {
+   "default": "Rev 00",
+   "fieldname": "revision",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Specification Revision"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "revision_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Revision Status",
+   "options": "Draft\nPending Approval\nApproved\nSuperseded\nObsolete"
+  },
+  {
+   "fieldname": "effective_from",
+   "fieldtype": "Date",
+   "label": "Effective From"
+  },
+  {
+   "fieldname": "column_break_rev1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "effective_to",
+   "fieldtype": "Date",
+   "label": "Effective To"
+  },
+  {
+   "fieldname": "supersedes",
+   "fieldtype": "Link",
+   "label": "Supersedes Specification",
+   "options": "Material Specification"
+  },
+  {
+   "fieldname": "column_break_rev2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User"
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Date",
+   "label": "Approved On"
+  },
+  {
+   "fieldname": "specification_document",
+   "fieldtype": "Attach",
+   "label": "Specification Document"
+  },
+  {
+   "fieldname": "change_description",
+   "fieldtype": "Small Text",
+   "label": "Change Description"
   },
   {
    "fieldname": "specification_section",
@@ -285,7 +364,7 @@
    "share": 1
   }
  ],
- "search_fields": "material_code,material_name,item,material_type",
+ "search_fields": "material_code,material_name,item,material_type,revision,revision_status",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
