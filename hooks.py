@@ -5,4 +5,4 @@ Keep the canonical hooks in the installable package at
 and local bench development use the same hook definitions.
 """
 
-from maxauto_custom.hooks import *  # noqa: F403
+from maxauto_custom.maxauto_custom.hooks import *  # noqa: F403
