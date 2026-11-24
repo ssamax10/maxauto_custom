@@ -9,6 +9,13 @@ from maxauto_custom.maxauto.doctype.material_specification.material_specificatio
 	MaterialSpecification,
 )
 
+# The framework's test-record preloader walks Link fields of Material
+# Specification (item -> Item, approved_by -> User). Generating ERPNext test
+# masters (Item -> Fiscal Year bootstrap) fails on a site that carries real
+# data, and these tests do not need generated masters: they create their own
+# specifications and, for the item lookup, use any existing Item.
+IGNORE_TEST_RECORD_DEPENDENCIES = ["Item", "User"]
+
 
 def make_material_specification(**kwargs):
 	"""Create a Material Specification with a unique material code per test."""
