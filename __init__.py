@@ -1,5 +1,14 @@
+import os
 import re
 from pathlib import Path
+
+# The app repo root doubles as the importable `maxauto_custom` package when
+# bench puts it on sys.path, while the canonical installable package lives in
+# the `maxauto_custom/` subdirectory (that is what the wheel ships and what
+# packaged deployments import). Extend the package search path so every
+# `maxauto_custom.*` submodule (hooks, patches, custom_fields, setup, ...)
+# resolves from the canonical directory in BOTH contexts.
+__path__.append(os.path.join(os.path.dirname(__file__), "maxauto_custom"))
 
 # Read the version from the installable package's _version.py without
 # importing it: importing the subpackage here would pull in the whole
