@@ -55,8 +55,17 @@ except Exception:
 try:
 	result = get_desktop_page(json.dumps(page, default=str))
 	print("get_desktop_page keys:", sorted(result.keys()))
-	print("cards returned:", len(result.get("cards", [])))
-	if not result.get("cards"):
+	cards = (result.get("cards") or {}).get("items") or []
+	print("cards returned:", len(cards))
+	for card in cards:
+		print(
+			"  card:", card.get("label"),
+			"| links:", len(card.get("links") or []),
+			"| hidden:", card.get("hidden"),
+		)
+	shortcuts = (result.get("shortcuts") or {}).get("items") or []
+	print("shortcuts returned:", len(shortcuts))
+	if not cards:
 		print(">>> API returned empty - check the Error Log for 'Workspace Missing'")
 except Exception:
 	import traceback
