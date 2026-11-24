@@ -1,1 +1,35 @@
-[]
+[
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Material Request",
+  "enabled": 1,
+  "modified": "2026-11-24 22:16:06.625220",
+  "module": "Maxauto",
+  "name": "Material Request - Specification Fields",
+  "script": "frappe.ui.form.on(\"Material Request\", {});\n\nfrappe.ui.form.on(\"Material Request Item\", {\n\titem_code(frm, cdt, cdn) {\n\t\tconst row = locals[cdt][cdn];\n\t\tif (!row.item_code || row.custom_material_specification) return;\n\t\tfrappe.db.get_value(\"Item\", row.item_code, \"custom_material_specification\").then((r) => {\n\t\t\tconst spec = r.message && r.message.custom_material_specification;\n\t\t\tif (spec) {\n\t\t\t\tfrappe.model.set_value(cdt, cdn, \"custom_material_specification\", spec);\n\t\t\t}\n\t\t});\n\t},\n\tcustom_material_specification(frm, cdt, cdn) {\n\t\tconst row = locals[cdt][cdn];\n\t\tif (!row.custom_material_specification) {\n\t\t\tfrappe.model.set_value(cdt, cdn, \"custom_specification_snapshot\", \"\");\n\t\t\treturn;\n\t\t}\n\t\tfrappe.call({\n\t\t\tmethod: \"maxauto.purchasing.specification_fields.get_specification_snapshot\",\n\t\t\targs: { spec_name: row.custom_material_specification },\n\t\t}).then((r) => {\n\t\t\tif (r.message !== undefined) {\n\t\t\t\tfrappe.model.set_value(cdt, cdn, \"custom_specification_snapshot\", r.message);\n\t\t\t}\n\t\t});\n\t},\n});",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Request for Quotation",
+  "enabled": 1,
+  "modified": "2026-11-24 22:16:06.670004",
+  "module": "Maxauto",
+  "name": "Request for Quotation - Specification Fields",
+  "script": "frappe.ui.form.on(\"Request for Quotation\", {});\n\nfrappe.ui.form.on(\"Request for Quotation Item\", {\n\titem_code(frm, cdt, cdn) {\n\t\tconst row = locals[cdt][cdn];\n\t\tif (!row.item_code || row.custom_material_specification) return;\n\t\tfrappe.db.get_value(\"Item\", row.item_code, \"custom_material_specification\").then((r) => {\n\t\t\tconst spec = r.message && r.message.custom_material_specification;\n\t\t\tif (spec) {\n\t\t\t\tfrappe.model.set_value(cdt, cdn, \"custom_material_specification\", spec);\n\t\t\t}\n\t\t});\n\t},\n\tcustom_material_specification(frm, cdt, cdn) {\n\t\tconst row = locals[cdt][cdn];\n\t\tif (!row.custom_material_specification) {\n\t\t\tfrappe.model.set_value(cdt, cdn, \"custom_specification_snapshot\", \"\");\n\t\t\treturn;\n\t\t}\n\t\tfrappe.call({\n\t\t\tmethod: \"maxauto.purchasing.specification_fields.get_specification_snapshot\",\n\t\t\targs: { spec_name: row.custom_material_specification },\n\t\t}).then((r) => {\n\t\t\tif (r.message !== undefined) {\n\t\t\t\tfrappe.model.set_value(cdt, cdn, \"custom_specification_snapshot\", r.message);\n\t\t\t}\n\t\t});\n\t},\n});",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Purchase Order",
+  "enabled": 1,
+  "modified": "2026-11-24 22:16:06.708826",
+  "module": "Maxauto",
+  "name": "Purchase Order - Specification Fields",
+  "script": "frappe.ui.form.on(\"Purchase Order\", {});\n\nfrappe.ui.form.on(\"Purchase Order Item\", {\n\titem_code(frm, cdt, cdn) {\n\t\tconst row = locals[cdt][cdn];\n\t\tif (!row.item_code || row.custom_material_specification) return;\n\t\tfrappe.db.get_value(\"Item\", row.item_code, \"custom_material_specification\").then((r) => {\n\t\t\tconst spec = r.message && r.message.custom_material_specification;\n\t\t\tif (spec) {\n\t\t\t\tfrappe.model.set_value(cdt, cdn, \"custom_material_specification\", spec);\n\t\t\t}\n\t\t});\n\t},\n\tcustom_material_specification(frm, cdt, cdn) {\n\t\tconst row = locals[cdt][cdn];\n\t\tif (!row.custom_material_specification) {\n\t\t\tfrappe.model.set_value(cdt, cdn, \"custom_specification_snapshot\", \"\");\n\t\t\treturn;\n\t\t}\n\t\tfrappe.call({\n\t\t\tmethod: \"maxauto.purchasing.specification_fields.get_specification_snapshot\",\n\t\t\targs: { spec_name: row.custom_material_specification },\n\t\t}).then((r) => {\n\t\t\tif (r.message !== undefined) {\n\t\t\t\tfrappe.model.set_value(cdt, cdn, \"custom_specification_snapshot\", r.message);\n\t\t\t}\n\t\t});\n\t},\n});",
+  "view": "Form"
+ }
+]
