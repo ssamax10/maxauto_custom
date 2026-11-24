@@ -32,7 +32,10 @@ if not frappe.db.exists("Workspace", "Maxauto"):
 else:
 	doc = frappe.get_doc("Workspace", "Maxauto")
 	doc.content = data["content"]
-	doc.links = data["links"]
+	# child rows must be appended as rows, not assigned as raw dicts
+	doc.set("links", [])
+	for link in data["links"]:
+		doc.append("links", link)
 	doc.title = data["title"]
 	doc.label = data["label"]
 	doc.icon = data["icon"]
