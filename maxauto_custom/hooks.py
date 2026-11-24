@@ -71,13 +71,13 @@ after_migrate = "maxauto_custom.custom_fields.setup"
 # standard get_mapped_doc mappers carry them through MR -> RFQ -> PO.
 doc_events = {
 	"Material Request": {
-		"validate": "maxauto.purchasing.specification_fields.validate",
+		"validate": "maxauto_custom.maxauto.purchasing.specification_fields.validate",
 	},
 	"Request for Quotation": {
-		"validate": "maxauto.purchasing.specification_fields.validate",
+		"validate": "maxauto_custom.maxauto.purchasing.specification_fields.validate",
 	},
 	"Purchase Order": {
-		"validate": "maxauto.purchasing.specification_fields.validate",
+		"validate": "maxauto_custom.maxauto.purchasing.specification_fields.validate",
 	},
 }
 

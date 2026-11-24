@@ -107,7 +107,7 @@ frappe.ui.form.on("__CHILD__", {
 			return;
 		}
 		frappe.call({
-			method: "maxauto.purchasing.specification_fields.get_specification_snapshot",
+			method: "maxauto_custom.maxauto.purchasing.specification_fields.get_specification_snapshot",
 			args: { spec_name: row.custom_material_specification },
 		}).then((r) => {
 			if (r.message !== undefined) {

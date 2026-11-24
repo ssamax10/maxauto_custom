@@ -20,7 +20,7 @@ identical on all three child tables.
 import frappe
 from frappe import _
 
-from maxauto.utils.specification import (
+from maxauto_custom.maxauto.utils.specification import (
 	build_specification_snapshot,
 	get_current_specification_for_item,
 	get_item_specification,

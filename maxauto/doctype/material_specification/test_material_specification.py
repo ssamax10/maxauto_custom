@@ -5,7 +5,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, today
 
-from maxauto.doctype.material_specification.material_specification import (
+from maxauto_custom.maxauto.doctype.material_specification.material_specification import (
 	MaterialSpecification,
 )
 
