@@ -7,6 +7,8 @@
   "field_order": [
     "product_item",
     "product_specification",
+    "product_specification_revision",
+    "product_specification_snapshot",
     "total_operations",
     "routing_operations",
     "version",
@@ -26,6 +28,19 @@
       "fieldtype": "Link",
       "label": "Product Specification",
       "options": "Product Specification"
+    },
+    {
+      "fieldname": "product_specification_revision",
+      "fieldtype": "Data",
+      "fetch_from": "product_specification.revision",
+      "label": "Specification Revision",
+      "read_only": 1
+    },
+    {
+      "fieldname": "product_specification_snapshot",
+      "fieldtype": "Small Text",
+      "label": "Specification Snapshot",
+      "read_only": 1
     },
     {
       "fieldname": "total_operations",
@@ -65,7 +80,7 @@
   "is_submittable": 1,
   "issingle": 0,
   "istable": 0,
-  "modified": "2025-04-03 00:00:00.000000",
+  "modified": "2026-11-26 19:06:00.000000",
   "modified_by": "Administrator",
   "module": "Maxauto",
   "name": "Manufacturing Routing",

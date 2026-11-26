@@ -90,31 +90,31 @@ _CLIENT_SCRIPT_TEMPLATE = """
 frappe.ui.form.on("__PARENT__", {});
 
 frappe.ui.form.on("__CHILD__", {
-	item_code(frm, cdt, cdn) {
-		const row = locals[cdt][cdn];
-		if (!row.item_code || row.custom_material_specification) return;
-		frappe.db.get_value("Item", row.item_code, "custom_material_specification").then((r) => {
-			const spec = r.message && r.message.custom_material_specification;
-			if (spec) {
-				frappe.model.set_value(cdt, cdn, "custom_material_specification", spec);
-			}
-		});
-	},
-	custom_material_specification(frm, cdt, cdn) {
-		const row = locals[cdt][cdn];
-		if (!row.custom_material_specification) {
-			frappe.model.set_value(cdt, cdn, "custom_specification_snapshot", "");
-			return;
-		}
-		frappe.call({
-			method: "maxauto_custom.maxauto.purchasing.specification_fields.get_specification_snapshot",
-			args: { spec_name: row.custom_material_specification },
-		}).then((r) => {
-			if (r.message !== undefined) {
-				frappe.model.set_value(cdt, cdn, "custom_specification_snapshot", r.message);
-			}
-		});
-	},
+    item_code(frm, cdt, cdn) {
+        const row = locals[cdt][cdn];
+        if (!row.item_code || row.custom_material_specification) return;
+        frappe.db.get_value("Item", row.item_code, "custom_material_specification").then((r) => {
+            const spec = r.message && r.message.custom_material_specification;
+            if (spec) {
+                frappe.model.set_value(cdt, cdn, "custom_material_specification", spec);
+            }
+        });
+    },
+    custom_material_specification(frm, cdt, cdn) {
+        const row = locals[cdt][cdn];
+        if (!row.custom_material_specification) {
+            frappe.model.set_value(cdt, cdn, "custom_specification_snapshot", "");
+            return;
+        }
+        frappe.call({
+            method: "maxauto_custom.maxauto.purchasing.specification_fields.get_specification_snapshot",
+            args: { spec_name: row.custom_material_specification },
+        }).then((r) => {
+            if (r.message !== undefined) {
+                frappe.model.set_value(cdt, cdn, "custom_specification_snapshot", r.message);
+            }
+        });
+    },
 });
 """.strip()
 
@@ -132,6 +132,8 @@ CLIENT_SCRIPTS = {
         "child_dt": "Purchase Order Item",
     },
 }
+
+
 def setup_client_scripts():
     """Create or refresh the item-row client scripts (module Maxauto)."""
     for script_name, config in CLIENT_SCRIPTS.items():
@@ -139,6 +141,89 @@ def setup_client_scripts():
             _CLIENT_SCRIPT_TEMPLATE.replace("__PARENT__", config["dt"])
             .replace("__CHILD__", config["child_dt"])
         )
+        if frappe.db.exists("Client Script", script_name):
+            existing = frappe.get_doc("Client Script", script_name)
+            if existing.script != script or not existing.enabled:
+                existing.db_set("script", script)
+                existing.db_set("enabled", 1)
+        else:
+            frappe.get_doc(
+                {
+                    "doctype": "Client Script",
+                    "name": script_name,
+                    "dt": config["dt"],
+                    "enabled": 1,
+                    "module": "Maxauto",
+                    "script": script,
+                }
+            ).insert(ignore_permissions=True)
+
+
+# Client scripts that freeze the product specification snapshot on the
+# production documents (the server-side validate hook does the same on
+# save; these keep the form in sync while the user works).
+_PRODUCT_SPEC_PARENT_TEMPLATE = """
+frappe.ui.form.on("__PARENT__", {
+    product_specification(frm) {
+        if (!frm.doc.product_specification) {
+            frm.set_value("product_specification_snapshot", "");
+            return;
+        }
+        frm.call({
+            method: "maxauto_custom.maxauto.manufacturing.product_specification_fields.get_product_specification_snapshot",
+            args: { spec_name: frm.doc.product_specification },
+        }).then((r) => {
+            if (r.message !== undefined) {
+                frm.set_value("product_specification_snapshot", r.message);
+            }
+        });
+    },
+});
+""".strip()
+
+_PRODUCT_SPEC_CHILD_TEMPLATE = """
+
+frappe.ui.form.on("Closing Batch Input", {
+    material_specification(frm, cdt, cdn) {
+        const row = locals[cdt][cdn];
+        if (!row.material_specification) {
+            frappe.model.set_value(cdt, cdn, "product_specification_snapshot", "");
+            return;
+        }
+        frappe.call({
+            method: "maxauto_custom.maxauto.manufacturing.product_specification_fields.get_product_specification_snapshot",
+            args: { spec_name: row.material_specification },
+        }).then((r) => {
+            if (r.message !== undefined) {
+                frappe.model.set_value(cdt, cdn, "product_specification_snapshot", r.message);
+            }
+        });
+    },
+});
+""".strip()
+
+PRODUCT_SPEC_CLIENT_SCRIPTS = {
+    "Stranding Batch - Product Specification": {
+        "dt": "Stranding Batch",
+        "with_child": False,
+    },
+    "Closing Batch - Product Specification": {
+        "dt": "Closing Batch",
+        "with_child": True,
+    },
+    "Manufacturing Routing - Product Specification": {
+        "dt": "Manufacturing Routing",
+        "with_child": False,
+    },
+}
+
+
+def setup_product_specification_scripts():
+    """Create or refresh the production client scripts (module Maxauto)."""
+    for script_name, config in PRODUCT_SPEC_CLIENT_SCRIPTS.items():
+        script = _PRODUCT_SPEC_PARENT_TEMPLATE.replace("__PARENT__", config["dt"])
+        if config.get("with_child"):
+            script = script + "\n\n" + _PRODUCT_SPEC_CHILD_TEMPLATE
         if frappe.db.exists("Client Script", script_name):
             existing = frappe.get_doc("Client Script", script_name)
             if existing.script != script or not existing.enabled:
@@ -200,7 +285,7 @@ def setup():
     """after_migrate hook entry point - idempotent."""
     create_custom_fields(_custom_fields_dict(), ignore_validate=True, update=True)
     setup_client_scripts()
+    setup_product_specification_scripts()
     relabel_legacy_fields()
     set_default_print_format()
     frappe.db.commit()
-

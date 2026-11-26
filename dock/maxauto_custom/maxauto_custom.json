@@ -1,0 +1,24 @@
+{
+ "app": "maxauto_custom",
+ "creation": "2026-11-26 18:00:00",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "factory-soft",
+   "link_to": "Maxauto",
+   "link_type": "Sidebar",
+   "title": "Maxauto"
+  }
+ ],
+ "modified": "2026-11-26 18:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "maxauto_custom",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": "",
+ "mount_on": "erpnext"
+}

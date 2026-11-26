@@ -21,41 +21,41 @@ add_to_apps_screen = [
 # Fixtures to load - Version controlled customizations
 # Export with: bench --site <site> export-fixtures --app maxauto_custom
 fixtures = [
-	# Workspace
-	{
-		"dt": "Workspace",
-		"filters": [["name", "in", ["Maxauto"]]],
-	},
-	# Custom Fields
-	{
-		"dt": "Custom Field",
-		"filters": [["module", "=", "Maxauto"]],
-	},
-	# Property Setters
-	{
-		"dt": "Property Setter",
-		"filters": [["module", "=", "Maxauto"]],
-	},
-	# Client Scripts
-	{
-		"dt": "Client Script",
-		"filters": [["module", "=", "Maxauto"]],
-	},
-	# Server Scripts
-	{
-		"dt": "Server Script",
-		"filters": [["module", "=", "Maxauto"]],
-	},
-	# Print Formats
-	{
-		"dt": "Print Format",
-		"filters": [["module", "=", "Maxauto"]],
-	},
-	# Notifications
-	{
-		"dt": "Notification",
-		"filters": [["module", "=", "Maxauto"]],
-	},
+    # Workspace
+    {
+        "dt": "Workspace",
+        "filters": [["name", "in", ["Maxauto"]]],
+    },
+    # Custom Fields
+    {
+        "dt": "Custom Field",
+        "filters": [["module", "=", "Maxauto"]],
+    },
+    # Property Setters
+    {
+        "dt": "Property Setter",
+        "filters": [["module", "=", "Maxauto"]],
+    },
+    # Client Scripts
+    {
+        "dt": "Client Script",
+        "filters": [["module", "=", "Maxauto"]],
+    },
+    # Server Scripts
+    {
+        "dt": "Server Script",
+        "filters": [["module", "=", "Maxauto"]],
+    },
+    # Print Formats
+    {
+        "dt": "Print Format",
+        "filters": [["module", "=", "Maxauto"]],
+    },
+    # Notifications
+    {
+        "dt": "Notification",
+        "filters": [["module", "=", "Maxauto"]],
+    },
 ]
 
 # Custom Roles used by DocType permissions in this app.
@@ -66,19 +66,30 @@ before_install = "maxauto_custom.setup.setup_roles"
 # Idempotent; the same definitions are exported as app fixtures.
 after_migrate = "maxauto_custom.custom_fields.setup"
 
-# Freeze the specification revision + snapshot on purchasing item rows.
-# Fieldnames are identical across the three child tables so ERPNext's
-# standard get_mapped_doc mappers carry them through MR -> RFQ -> PO.
+# Freeze the specification revision + snapshot on transaction rows.
+# - Purchasing rows (MR -> RFQ -> PO) freeze the material specification.
+# - Production documents (stranding / closing batches, routing) freeze the
+#   product specification, so a batch keeps the exact approved definition it
+#   was produced against.
 doc_events = {
-	"Material Request": {
-		"validate": "maxauto_custom.maxauto.purchasing.specification_fields.validate",
-	},
-	"Request for Quotation": {
-		"validate": "maxauto_custom.maxauto.purchasing.specification_fields.validate",
-	},
-	"Purchase Order": {
-		"validate": "maxauto_custom.maxauto.purchasing.specification_fields.validate",
-	},
+    "Material Request": {
+        "validate": "maxauto_custom.maxauto.purchasing.specification_fields.validate",
+    },
+    "Request for Quotation": {
+        "validate": "maxauto_custom.maxauto.purchasing.specification_fields.validate",
+    },
+    "Purchase Order": {
+        "validate": "maxauto_custom.maxauto.purchasing.specification_fields.validate",
+    },
+    "Stranding Batch": {
+        "validate": "maxauto_custom.maxauto.manufacturing.product_specification_fields.validate",
+    },
+    "Closing Batch": {
+        "validate": "maxauto_custom.maxauto.manufacturing.product_specification_fields.validate",
+    },
+    "Manufacturing Routing": {
+        "validate": "maxauto_custom.maxauto.manufacturing.product_specification_fields.validate",
+    },
 }
 
 

@@ -6,6 +6,8 @@
   "field_order": [
     "batch_date",
     "product_specification",
+    "product_specification_revision",
+    "product_specification_snapshot",
     "closing_machine",
     "input_strands",
     "total_input_qty_kg",
@@ -29,6 +31,19 @@
       "fieldtype": "Link",
       "label": "Product Specification",
       "options": "Product Specification"
+    },
+    {
+      "fieldname": "product_specification_revision",
+      "fieldtype": "Data",
+      "fetch_from": "product_specification.revision",
+      "label": "Specification Revision",
+      "read_only": 1
+    },
+    {
+      "fieldname": "product_specification_snapshot",
+      "fieldtype": "Small Text",
+      "label": "Specification Snapshot",
+      "read_only": 1
     },
     {
       "fieldname": "closing_machine",
@@ -91,7 +106,7 @@
   "is_submittable": 1,
   "issingle": 0,
   "istable": 0,
-  "modified": "2025-04-03 00:00:00.000000",
+  "modified": "2026-11-26 19:05:00.000000",
   "modified_by": "Administrator",
   "module": "Maxauto",
   "name": "Closing Batch",
@@ -101,15 +116,15 @@
       "create": 1,
       "read": 1,
       "role": "System Manager",
-      "submit": 1,
-      "write": 1
+      "write": 1,
+      "submit": 1
     },
     {
       "create": 1,
       "read": 1,
       "role": "Operator",
-      "submit": 1,
-      "write": 1
+      "write": 1,
+      "submit": 1
     }
   ]
 }
