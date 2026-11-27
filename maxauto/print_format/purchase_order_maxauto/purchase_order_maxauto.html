@@ -67,11 +67,20 @@
 				<td>
 					{{ item.item_code }} - {{ item.item_name }}
 					{% if item.description %}<div class="small text-muted">{{ item.description }}</div>{% endif %}
+					{% if item.custom_material_specification %}
+						<div class="spec-line"><strong>Specification:</strong> {{ item.custom_material_specification }}{% if item.custom_specification_revision %} ({{ item.custom_specification_revision }}){% endif %}</div>
+					{% endif %}
+					{% if item.custom_specification_snapshot %}
+						<div class="spec-snapshot">{{ item.custom_specification_snapshot }}</div>
+					{% endif %}
+					{% if item.custom_additional_requirements %}
+						<div class="spec-req"><strong>Additional Requirements:</strong> {{ item.custom_additional_requirements }}</div>
+					{% endif %}
 				</td>
 				<td class="text-right">{{ item.qty }}</td>
 				<td>{{ item.uom or item.stock_uom }}</td>
-				<td class="text-right">{{ frappe.utils.fmt_money(item.rate, doc.currency) }}</td>
-				<td class="text-right">{{ frappe.utils.fmt_money(item.amount, doc.currency) }}</td>
+				<td class="text-right">{{ frappe.utils.fmt_money(item.rate, currency=doc.currency) }}</td>
+				<td class="text-right">{{ frappe.utils.fmt_money(item.amount, currency=doc.currency) }}</td>
 				<td>{{ item.warehouse or '' }}</td>
 				<td>{{ frappe.utils.formatdate(item.schedule_date) if item.schedule_date else '' }}</td>
 			</tr>
@@ -86,22 +95,22 @@
 				<table class="table table-bordered">
 					<tr>
 						<td>Net Total</td>
-						<td class="text-right">{{ frappe.utils.fmt_money(doc.total, doc.currency) }}</td>
+						<td class="text-right">{{ frappe.utils.fmt_money(doc.total, currency=doc.currency) }}</td>
 					</tr>
 					{% for tax in doc.taxes %}
 					<tr>
 						<td>{{ tax.account_head or tax.description }}</td>
-						<td class="text-right">{{ frappe.utils.fmt_money(tax.tax_amount, doc.currency) }}</td>
+						<td class="text-right">{{ frappe.utils.fmt_money(tax.tax_amount, currency=doc.currency) }}</td>
 					</tr>
 					{% endfor %}
 					<tr class="grand-total">
 						<td><strong>Grand Total</strong></td>
-						<td class="text-right"><strong>{{ frappe.utils.fmt_money(doc.grand_total, doc.currency) }}</strong></td>
+						<td class="text-right"><strong>{{ frappe.utils.fmt_money(doc.grand_total, currency=doc.currency) }}</strong></td>
 					</tr>
 					{% if doc.rounding_adjustment %}
 					<tr>
 						<td>Rounding Adjustment</td>
-						<td class="text-right">{{ frappe.utils.fmt_money(doc.rounding_adjustment, doc.currency) }}</td>
+						<td class="text-right">{{ frappe.utils.fmt_money(doc.rounding_adjustment, currency=doc.currency) }}</td>
 					</tr>
 					<tr>
 						<td><strong>Rounded Total</strong></td>
@@ -162,6 +171,9 @@ h4 { margin: 14px 0 6px 0; font-size: 13px; }
 .items-table th { background: #f5f5f5; text-align: left; }
 .text-right { text-align: right; }
 .small { font-size: 10px; }
+.spec-line { font-size: 10px; color: #1a5276; font-weight: bold; margin-top: 3px; }
+.spec-snapshot { font-size: 10px; color: #333; white-space: pre-line; margin-top: 2px; border-left: 2px solid #1a5276; padding-left: 6px; }
+.spec-req { font-size: 10px; color: #555; margin-top: 2px; }
 .text-muted { color: #888; }
 .totals-table { width: 100%; margin-top: 10px; }
 .totals-spacer { width: 50%; }
