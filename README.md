@@ -29,6 +29,11 @@ Manufacturing Operations → Production Batch → Finished Goods → Delivery No
 
 ## Module Structure
 
+The repo follows the standard Frappe v16+ single-package layout: everything
+Frappe reads (modules, doctypes, fixtures, dock, sidebar, public assets,
+patches) lives inside the `maxauto_custom/` python package; the repo root
+holds only packaging files.
+
 ```
 maxauto_custom/
 ├── maxauto/                          # Single module (Maxauto)
@@ -119,8 +124,9 @@ maxauto_custom/
 │
 ├── hooks.py                          # App configuration
 ├── modules.txt                       # Module registration
-├── pyproject.toml                    # Package metadata
-└── README.md                         # This file
+├── patches.txt                       # Patch registry (maxauto_custom.patches.v1_2.*)
+├── dock/, sidebar/                   # v16 dock fixture + module sidebar shell
+└── (repo root: pyproject.toml, setup.py, MANIFEST.in, README.md, LICENSE)
 ```
 
 ## DocTypes (40+ Doctypes)
@@ -258,7 +264,7 @@ The platform is configured via:
 
 To extend the platform:
 
-1. Add new doctypes in relevant `maxauto/<domain>/doctypes/<doctype_name>/` folders
+1. Add new doctypes in relevant `maxauto_custom/maxauto/<domain>/doctype/<doctype_name>/` folders
 2. Create JSON definition and Python class files
 3. Register in `hooks.py` if custom events needed
 4. Update `pyproject.toml` packages list
