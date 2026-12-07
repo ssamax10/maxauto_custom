@@ -281,6 +281,22 @@ def set_default_print_format():
     )
 
 
+def set_default_letter_head():
+    """Point companies without a chosen letter head at the app-shipped
+    "Maxauto" letter head; guarded so a deliberately chosen letter head
+    is never overridden.
+    """
+    letter_head = "Maxauto"
+    if not frappe.db.exists("Letter Head", letter_head):
+        return
+
+    for company in frappe.get_all("Company", pluck="name"):
+        if not frappe.db.get_value("Company", company, "default_letter_head"):
+            frappe.db.set_value(
+                "Company", company, "default_letter_head", letter_head
+            )
+
+
 def setup():
     """after_migrate hook entry point - idempotent."""
     create_custom_fields(_custom_fields_dict(), ignore_validate=True, update=True)
@@ -288,4 +304,5 @@ def setup():
     setup_product_specification_scripts()
     relabel_legacy_fields()
     set_default_print_format()
+    set_default_letter_head()
     frappe.db.commit()
