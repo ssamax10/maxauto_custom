@@ -34,42 +34,14 @@ version = {attr = "maxauto_custom._version.__version__"}
 where = ["."]
 include = [
     "maxauto_custom",
-    "maxauto_custom.*",
-    "maxauto",
-    "maxauto.*",
-    "commands",
-    "commands.*"
+    "maxauto_custom.*"
 ]
 
 [tool.setuptools.package-data]
 maxauto_custom = [
     "hooks.py",
-    "modules.txt"
-]
-
-maxauto = [
-    "doctype/*/*.json",
-    "doctype/*/*.js",
-    "doctype/*/*.html",
-    "plant/doctype/*/*.json",
-    "plant/doctype/*/*.js",
-    "plant/doctype/*/*.html",
-    "material/doctype/*/*.json",
-    "material/doctype/*/*.js",
-    "material/doctype/*/*.html",
-    "purchasing/doctype/*/*.json",
-    "purchasing/doctype/*/*.js",
-    "purchasing/doctype/*/*.html",
-    "report/*/*.json",
-    "report/*/*.js",
-    "report/*/*.py",
-    "print_format/*/*.json",
-    "print_format/*/*.html",
-    "workflow/*/*.json",
-    "page/*/*.json",
-    "page/*/*.js",
-    "page/*/*.html",
-    "workspace/*/*.json"
+    "modules.txt",
+    "patches.txt"
 ]
 
 [tool.bench]

@@ -14,10 +14,6 @@ def read_version():
 packages = find_packages(include=[
     "maxauto_custom",
     "maxauto_custom.*",
-    "maxauto",
-    "maxauto.*",
-    "commands",
-    "commands.*",
 ])
 
 setup(
@@ -28,7 +24,7 @@ setup(
     packages=packages,
     include_package_data=True,
     package_data={
-        "maxauto_custom": ["hooks.py", "modules.txt"],
+        "maxauto_custom": ["hooks.py", "modules.txt", "patches.txt"],
     },
     zip_safe=False,
 )

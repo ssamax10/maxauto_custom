@@ -1,4 +1,2 @@
-recursive-include maxauto *.py *.js *.html *.json *.css *.md
-recursive-include maxauto_custom *.py *.txt
-recursive-include public *
+recursive-include maxauto_custom *
 include LICENSE README.md
