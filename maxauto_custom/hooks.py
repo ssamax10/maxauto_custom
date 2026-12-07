@@ -56,6 +56,11 @@ fixtures = [
         "dt": "Notification",
         "filters": [["module", "=", "Maxauto"]],
     },
+    # Letter Head: app-shipped branded letterhead (logo served from app assets)
+    {
+        "dt": "Letter Head",
+        "filters": [["name", "in", ["Maxauto"]]],
+    },
 ]
 
 # Custom Roles used by DocType permissions in this app.
