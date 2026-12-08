@@ -107,7 +107,7 @@ img.ma-logo-cell { max-width: 160px; max-height: 45px; display: block; }
     {%- if wh_addr_name -%}
       {%- set wh_addr_doc = frappe.get_doc("Address", wh_addr_name) -%}
       {%- set _disp = wh_addr_doc.get_display() -%}
-      {%- set _parts = _disp.split("<br>", 1) -%}
+      {%- set _parts = _disp.split("\n", 1) -%}
       {%- if _parts | length > 1 -%}
         {%- set ship_to_display = "<strong>" ~ _parts[0] ~ "</strong><br>" ~ _parts[1] -%}
       {%- else -%}
@@ -135,7 +135,7 @@ img.ma-logo-cell { max-width: 160px; max-height: 45px; display: block; }
     {%- set ship_addr_doc = frappe.get_doc("Address", doc.get("shipping_address")) -%}
     {%- if ship_addr_doc -%}
       {%- set _disp = ship_addr_doc.get_display() -%}
-      {%- set _parts = _disp.split("<br>", 1) -%}
+      {%- set _parts = _disp.split("\n", 1) -%}
       {%- if _parts | length > 1 -%}
         {%- set ship_to_display = "<strong>" ~ _parts[0] ~ "</strong><br>" ~ _parts[1] -%}
       {%- else -%}
