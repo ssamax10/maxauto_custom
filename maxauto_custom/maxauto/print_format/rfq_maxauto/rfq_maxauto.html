@@ -78,21 +78,14 @@ img.ma-logo-cell { max-width: 160px; max-height: 45px; display: block; }
 </tr>
 </table>
 {#- Resolve Ship To address:
-    1. explicit doc-level address fields (the Delivery Address link is
-       rendered as a formatted address, never as its record name)
+    1. an explicitly typed ship-to address on the doc
     2. the selected Plant (doc-level custom_plant, else the first item plant):
        a. Address linked to the plant's default FG warehouse
        b. else the Plant's own address text
-    3. the address linked to a selected warehouse
-    4. fall back to company billing address -#}
-{%- set ship_to_display = doc.get("custom_ship_to_address") or doc.get("ship_to_address") or doc.get("shipping_address_display") -%}
-{%- if not ship_to_display and doc.get("shipping_address") -%}
-  {#- shipping_address is a Link to Address - render the formatted address, not the link name -#}
-  {%- set ship_addr_doc = frappe.get_doc("Address", doc.get("shipping_address")) -%}
-  {%- if ship_addr_doc -%}
-    {%- set ship_to_display = ship_addr_doc.get_display() -%}
-  {%- endif -%}
-{%- endif -%}
+    3. the Delivery Address (shipping_address link / its stored display)
+    4. the address linked to a selected warehouse
+    5. fall back to company billing address -#}
+{%- set ship_to_display = doc.get("custom_ship_to_address") or doc.get("ship_to_address") -%}
 {%- set ns = namespace(plant=None, wh=None) -%}
 {%- set plant_name = doc.get("custom_plant") or None -%}
 {%- if not plant_name and doc.get("items") -%}
@@ -120,6 +113,16 @@ img.ma-logo-cell { max-width: 160px; max-height: 45px; display: block; }
     {%- set plant_addr = frappe.db.get_value("Plant", plant_name, "address") -%}
     {%- if plant_addr -%}
       {%- set ship_to_display = plant_addr -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if not ship_to_display -%}
+  {#- Delivery Address: prefer the stored display, resolve the link otherwise -#}
+  {%- set ship_to_display = doc.get("shipping_address_display") -%}
+  {%- if not ship_to_display and doc.get("shipping_address") -%}
+    {%- set ship_addr_doc = frappe.get_doc("Address", doc.get("shipping_address")) -%}
+    {%- if ship_addr_doc -%}
+      {%- set ship_to_display = ship_addr_doc.get_display() -%}
     {%- endif -%}
   {%- endif -%}
 {%- endif -%}
