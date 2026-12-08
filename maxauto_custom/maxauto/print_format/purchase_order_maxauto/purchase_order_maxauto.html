@@ -1,5 +1,5 @@
 {% set company = frappe.get_doc("Company", doc.company) %}
-{% set company_logo = company.company_logo or "/assets/maxauto_custom/images/logo.svg" %}
+{% set company_logo = company.company_logo or "/assets/maxauto_custom/images/max_logo.png" %}
 {% set plant_name = "" %}
 {% if doc.set_warehouse %}
 	{% set plant = frappe.db.get_value("Plant", {"default_rm_warehouse": doc.set_warehouse}, "plant_name") or frappe.db.get_value("Plant", {"default_inqa_warehouse": doc.set_warehouse}, "plant_name") or frappe.db.get_value("Plant", {"default_fg_warehouse": doc.set_warehouse}, "plant_name") %}
