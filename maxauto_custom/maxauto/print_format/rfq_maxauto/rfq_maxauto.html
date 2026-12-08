@@ -62,7 +62,7 @@ img.ma-logo-cell { max-width: 160px; max-height: 45px; display: block; }
 <table style="width: 100%; margin-top: 6px;">
 <tr>
 <td style="width: 55%; vertical-align: top;">
-<img class="ma-logo-cell" src="/assets/maxauto_custom/images/logo.svg" alt="MaxAuto - Precision Engineering & Components | Connecting Possibilities" />
+<img class="ma-logo-cell" src="/assets/maxauto_custom/images/max_logo.png" alt="MaxAuto - Precision Engineering & Components | Connecting Possibilities" />
 </td>
 <td style="width: 45%; vertical-align: top;">
 <table class="ma-ref-table">
@@ -77,15 +77,68 @@ img.ma-logo-cell { max-width: 160px; max-height: 45px; display: block; }
 </td>
 </tr>
 </table>
-{#- Resolve Ship To address: prefer a doc-level address field, then the address linked to the selected warehouse (Plant or Warehouse), then fall back to company billing address. -#}
-{%- set ship_to_display = doc.get("custom_ship_to_address") or doc.get("ship_to_address") or doc.get("shipping_address") -%}
+{#- Resolve Ship To address:
+    1. an explicitly typed ship-to address on the doc
+    2. the selected Plant (doc-level custom_plant, else the first item plant):
+       a. Address linked to the plant's default FG warehouse
+       b. else the Plant's own address text
+    3. the Delivery Address (shipping_address link / its stored display)
+    4. the address linked to a selected warehouse
+    5. fall back to company billing address -#}
+{%- set ship_to_display = doc.get("custom_ship_to_address") or doc.get("ship_to_address") -%}
+{%- set ns = namespace(plant=None, wh=None) -%}
+{%- set plant_name = doc.get("custom_plant") or None -%}
+{%- if not plant_name and doc.get("items") -%}
+  {%- for it in doc.items -%}
+    {%- if not ns.plant and (it.get("plant") or it.get("custom_plant")) -%}
+      {%- set ns.plant = it.get("plant") or it.get("custom_plant") -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- if not plant_name -%}
+  {%- set plant_name = ns.plant -%}
+{%- endif -%}
+{%- if not ship_to_display and plant_name -%}
+  {#- structured path: Address linked to the plant's default FG warehouse -#}
+  {%- set plant_fg_wh = frappe.db.get_value("Plant", plant_name, "default_fg_warehouse") -%}
+  {%- if plant_fg_wh -%}
+    {%- set wh_addr_name = frappe.db.get_value("Dynamic Link", {"link_doctype": "Warehouse", "link_name": plant_fg_wh, "parenttype": "Address"}, "parent") -%}
+    {%- if wh_addr_name -%}
+      {%- set wh_addr_doc = frappe.get_doc("Address", wh_addr_name) -%}
+      {%- set ship_to_display = wh_addr_doc.get_display() -%}
+    {%- endif -%}
+  {%- endif -%}
+  {#- fallback: the plant's own address text -#}
+  {%- if not ship_to_display -%}
+    {%- set plant_addr = frappe.db.get_value("Plant", plant_name, "address") -%}
+    {%- if plant_addr -%}
+      {%- set ship_to_display = plant_addr -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
 {%- if not ship_to_display -%}
-  {%- set ship_wh = doc.get("custom_warehouse") or doc.get("warehouse") or doc.get("custom_plant") -%}
+  {#- Delivery Address: prefer the stored display, resolve the link otherwise -#}
+  {%- set ship_to_display = doc.get("shipping_address_display") -%}
+  {%- if not ship_to_display and doc.get("shipping_address") -%}
+    {%- set ship_addr_doc = frappe.get_doc("Address", doc.get("shipping_address")) -%}
+    {%- if ship_addr_doc -%}
+      {%- set ship_to_display = ship_addr_doc.get_display() -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if not ship_to_display -%}
+  {#- selected warehouse path -#}
+  {%- set ship_wh = doc.get("custom_warehouse") or doc.get("warehouse") -%}
   {%- if not ship_wh and doc.get("items") -%}
-    {%- set ship_wh = (doc.items[0].get("warehouse") or doc.items[0].get("custom_warehouse") or doc.items[0].get("custom_plant") or None) -%}
+    {%- for it in doc.items -%}
+      {%- if not ns.wh and it.get("warehouse") -%}
+        {%- set ns.wh = it.get("warehouse") -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if not ship_wh -%}{%- set ship_wh = ns.wh -%}{%- endif -%}
   {%- endif -%}
   {%- if ship_wh -%}
-    {%- set wh_addr_name = frappe.db.get_value("Dynamic Link", {"link_type": "Warehouse", "link_name": ship_wh, "parenttype": "Address"}, "parent") -%}
+    {%- set wh_addr_name = frappe.db.get_value("Dynamic Link", {"link_doctype": "Warehouse", "link_name": ship_wh, "parenttype": "Address"}, "parent") -%}
     {%- if wh_addr_name -%}
       {%- set wh_addr_doc = frappe.get_doc("Address", wh_addr_name) -%}
       {%- set ship_to_display = wh_addr_doc.get_display() -%}
