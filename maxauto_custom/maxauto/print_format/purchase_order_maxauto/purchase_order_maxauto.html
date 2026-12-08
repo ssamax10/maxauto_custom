@@ -187,7 +187,7 @@ img.ma-logo-cell { max-width: 160px; max-height: 45px; display: block; }
 <div class="ma-item-desc">{{ item.description }}</div>
 {%- endif -%}
 {%- if item.get("custom_material_specification") -%}
-<div class="ma-item-spec">{{ item.custom_material_specification }}</div>
+<div class="ma-item-spec">{{ item.custom_material_specification | replace("MS-", "Spec-") }}</div>
 {%- endif -%}
 {%- if item.get("custom_specification_revision") -%}
 <div class="ma-item-rev">{{ _("Revision") }}: {{ item.custom_specification_revision }}</div>
