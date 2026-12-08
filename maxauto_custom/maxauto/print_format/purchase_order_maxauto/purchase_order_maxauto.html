@@ -7,6 +7,7 @@
     3. dispatch address display
     4. fall back to company billing address -#}
 {%- set ship_to_display = None -%}
+{%- set bill_to_display = None -%}
 {%- set plant_name = None -%}
 {%- set plant_doc = None -%}
 {%- if doc.get("set_warehouse") -%}
@@ -26,12 +27,14 @@
     {%- if wh_addr_name -%}
       {%- set wh_addr_doc = frappe.get_doc("Address", wh_addr_name) -%}
       {%- set ship_to_display = wh_addr_doc.get_display() -%}
+      {%- set bill_to_display = ship_to_display -%}
     {%- endif -%}
   {%- endif -%}
   {%- if not ship_to_display -%}
     {%- set plant_addr = frappe.db.get_value("Plant", plant_doc, "address") -%}
     {%- if plant_addr -%}
       {%- set ship_to_display = plant_addr -%}
+      {%- set bill_to_display = plant_addr -%}
     {%- endif -%}
   {%- endif -%}
 {%- endif -%}
@@ -43,6 +46,9 @@
       {%- set ship_to_display = ship_addr_doc.get_display() -%}
     {%- endif -%}
   {%- endif -%}
+{%- endif -%}
+{%- if not bill_to_display and doc.billing_address_display -%}
+  {%- set bill_to_display = doc.billing_address_display -%}
 {%- endif -%}
 {%- if not ship_to_display and doc.get("dispatch_address_display") -%}
   {%- set ship_to_display = doc.get("dispatch_address_display") -%}
@@ -144,7 +150,7 @@ img.ma-logo-cell { max-width: 160px; max-height: 45px; display: block; }
 <td class="ma-col-bill">
 <div class="ma-party-label">{{ _("Bill To") }}</div>
 <div class="ma-party-name">{{ doc.company }}</div>
-{%- if doc.billing_address_display -%}<div class="ma-address">{{ doc.billing_address_display }}</div>{%- endif -%}
+{%- if bill_to_display -%}<div class="ma-address">{{ bill_to_display }}</div>{%- endif -%}
 </td>
 {%- if ship_to_display -%}
 <td class="ma-col-ship">
