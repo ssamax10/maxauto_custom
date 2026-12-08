@@ -106,7 +106,13 @@ img.ma-logo-cell { max-width: 160px; max-height: 45px; display: block; }
     {%- set wh_addr_name = frappe.db.get_value("Dynamic Link", {"link_doctype": "Warehouse", "link_name": plant_fg_wh, "parenttype": "Address"}, "parent") -%}
     {%- if wh_addr_name -%}
       {%- set wh_addr_doc = frappe.get_doc("Address", wh_addr_name) -%}
-      {%- set ship_to_display = wh_addr_doc.get_display() -%}
+      {%- set _disp = wh_addr_doc.get_display() -%}
+      {%- set _parts = _disp.split("<br>", 1) -%}
+      {%- if _parts | length > 1 -%}
+        {%- set ship_to_display = "<strong>" ~ _parts[0] ~ "</strong><br>" ~ _parts[1] -%}
+      {%- else -%}
+        {%- set ship_to_display = _disp -%}
+      {%- endif -%}
       {%- set bill_to_display = ship_to_display -%}
     {%- endif -%}
   {%- endif -%}
@@ -128,7 +134,13 @@ img.ma-logo-cell { max-width: 160px; max-height: 45px; display: block; }
   {%- if not ship_to_display and doc.get("shipping_address") -%}
     {%- set ship_addr_doc = frappe.get_doc("Address", doc.get("shipping_address")) -%}
     {%- if ship_addr_doc -%}
-      {%- set ship_to_display = ship_addr_doc.get_display() -%}
+      {%- set _disp = ship_addr_doc.get_display() -%}
+      {%- set _parts = _disp.split("<br>", 1) -%}
+      {%- if _parts | length > 1 -%}
+        {%- set ship_to_display = "<strong>" ~ _parts[0] ~ "</strong><br>" ~ _parts[1] -%}
+      {%- else -%}
+        {%- set ship_to_display = _disp -%}
+      {%- endif -%}
     {%- endif -%}
   {%- endif -%}
 {%- endif -%}
