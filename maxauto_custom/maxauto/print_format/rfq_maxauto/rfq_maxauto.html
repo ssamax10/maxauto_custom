@@ -218,7 +218,7 @@ img.ma-logo-cell { max-width: 160px; max-height: 45px; display: block; }
 <div class="ma-item-spec">{{ item.custom_request_specification }}</div>
 {%- endif -%}
 {%- if item.get("custom_material_specification") -%}
-<div class="ma-item-rev">{{ _("Specification") }}: {{ item.custom_material_specification }}{%- if item.get("custom_specification_revision") -%} &middot; {{ item.custom_specification_revision }}{%- endif -%}</div>
+<div class="ma-item-rev">{{ _("Specification") }}: {{ item.custom_material_specification | replace("MS-", "Spec-") }}{%- if item.get("custom_specification_revision") -%} &middot; {{ item.custom_specification_revision }}{%- endif -%}</div>
 {%- endif -%}
 {%- if item.get("custom_specification_snapshot") -%}
 <div class="ma-item-snapshot">{{ item.custom_specification_snapshot }}</div>
