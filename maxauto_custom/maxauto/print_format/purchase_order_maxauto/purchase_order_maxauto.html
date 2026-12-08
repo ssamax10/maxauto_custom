@@ -1,190 +1,259 @@
-{% set company = frappe.get_doc("Company", doc.company) %}
-{% set company_logo = company.company_logo or "/assets/maxauto_custom/images/max_logo.png" %}
-{% set plant_name = "" %}
-{% if doc.set_warehouse %}
-	{% set plant = frappe.db.get_value("Plant", {"default_rm_warehouse": doc.set_warehouse}, "plant_name") or frappe.db.get_value("Plant", {"default_inqa_warehouse": doc.set_warehouse}, "plant_name") or frappe.db.get_value("Plant", {"default_fg_warehouse": doc.set_warehouse}, "plant_name") %}
-	{% if plant %}{% set plant_name = plant %}{% endif %}
-{% endif %}
-<div class="print-container">
-	<table class="table-header">
-		<tr>
-			<td class="logo-cell">
-				{% if company_logo %}<img src="{{ company_logo }}" class="company-logo" alt="logo">{% endif %}
-			</td>
-			<td class="company-info">
-				<h2>{{ company.company_name }}</h2>
-				{% if company.address_html %}<div>{{ company.address_html }}</div>{% endif %}
-				{% if company.phone_no %}<div>Phone: {{ company.phone_no }}</div>{% endif %}
-				{% if company.email %}<div>Email: {{ company.email }}</div>{% endif %}
-			</td>
-			<td class="doc-title-cell">
-				<h1>Purchase Order</h1>
-				<div class="doc-meta">
-					<div><strong>PO No:</strong> {{ doc.name }}</div>
-					<div><strong>Date:</strong> {{ frappe.utils.formatdate(doc.transaction_date) }}</div>
-					{% if doc.schedule_date %}<div><strong>Required By:</strong> {{ frappe.utils.formatdate(doc.schedule_date) }}</div>{% endif %}
-					{% if plant_name %}<div><strong>Plant:</strong> {{ plant_name }}</div>{% endif %}
-				</div>
-			</td>
-		</tr>
-	</table>
-
-	<hr>
-
-	<table class="section-table">
-		<tr>
-			<td class="supplier-block">
-				<h4>Supplier</h4>
-				<div>{{ doc.supplier_name or doc.supplier }}</div>
-				{% if doc.supplier_address %}<div>{{ doc.supplier_address_display or doc.supplier_address }}</div>{% endif %}
-			</td>
-			<td class="ship-block">
-				<h4>Ship To</h4>
-				{% if doc.shipping_address %}<div>{{ doc.shipping_address_display or doc.shipping_address }}</div>{% endif %}
-				{% if doc.set_warehouse %}<div><strong>Warehouse:</strong> {{ doc.set_warehouse }}</div>{% endif %}
-			</td>
-		</tr>
-	</table>
-
-	<h4>Items</h4>
-	<table class="table table-bordered items-table">
-		<thead>
-			<tr>
-				<th style="width: 4%;">#</th>
-				<th style="width: 30%;">Item</th>
-				<th style="width: 8%;">Qty</th>
-				<th style="width: 8%;">UOM</th>
-				<th style="width: 12%;">Rate</th>
-				<th style="width: 12%;">Amount</th>
-				<th style="width: 14%;">Warehouse</th>
-				<th style="width: 12%;">Required By</th>
-			</tr>
-		</thead>
-		<tbody>
-			{% for item in doc.items %}
-			<tr>
-				<td>{{ loop.index }}</td>
-				<td>
-					{{ item.item_code }} - {{ item.item_name }}
-					{% if item.description %}<div class="small text-muted">{{ item.description }}</div>{% endif %}
-					{% if item.custom_material_specification %}
-						<div class="spec-line"><strong>Specification:</strong> {{ item.custom_material_specification }}{% if item.custom_specification_revision %} ({{ item.custom_specification_revision }}){% endif %}</div>
-					{% endif %}
-					{% if item.custom_specification_snapshot %}
-						<div class="spec-snapshot">{{ item.custom_specification_snapshot }}</div>
-					{% endif %}
-					{% if item.custom_additional_requirements %}
-						<div class="spec-req"><strong>Additional Requirements:</strong> {{ item.custom_additional_requirements }}</div>
-					{% endif %}
-				</td>
-				<td class="text-right">{{ item.qty }}</td>
-				<td>{{ item.uom or item.stock_uom }}</td>
-				<td class="text-right">{{ frappe.utils.fmt_money(item.rate, currency=doc.currency) }}</td>
-				<td class="text-right">{{ frappe.utils.fmt_money(item.amount, currency=doc.currency) }}</td>
-				<td>{{ item.warehouse or '' }}</td>
-				<td>{{ frappe.utils.formatdate(item.schedule_date) if item.schedule_date else '' }}</td>
-			</tr>
-			{% endfor %}
-		</tbody>
-	</table>
-
-	<table class="totals-table">
-		<tr>
-			<td class="totals-spacer">&nbsp;</td>
-			<td class="totals-col">
-				<table class="table table-bordered">
-					<tr>
-						<td>Net Total</td>
-						<td class="text-right">{{ frappe.utils.fmt_money(doc.total, currency=doc.currency) }}</td>
-					</tr>
-					{% for tax in doc.taxes %}
-					<tr>
-						<td>{{ tax.account_head or tax.description }}</td>
-						<td class="text-right">{{ frappe.utils.fmt_money(tax.tax_amount, currency=doc.currency) }}</td>
-					</tr>
-					{% endfor %}
-					<tr class="grand-total">
-						<td><strong>Grand Total</strong></td>
-						<td class="text-right"><strong>{{ frappe.utils.fmt_money(doc.grand_total, currency=doc.currency) }}</strong></td>
-					</tr>
-					{% if doc.rounding_adjustment %}
-					<tr>
-						<td>Rounding Adjustment</td>
-						<td class="text-right">{{ frappe.utils.fmt_money(doc.rounding_adjustment, currency=doc.currency) }}</td>
-					</tr>
-					<tr>
-						<td><strong>Rounded Total</strong></td>
-						<td class="text-right"><strong>{{ frappe.utils.fmt_money(doc.rounded_total, doc.currency) }}</strong></td>
-					</tr>
-					{% endif %}
-				</table>
-			</td>
-		</tr>
-	</table>
-
-	<h4>Terms & Conditions</h4>
-	<div class="terms-content">
-		{% if doc.terms %}{{ doc.terms }}{% else %}
-		<ol>
-			<li>Goods must be delivered as per the schedule date mentioned above.</li>
-			<li>Prices are inclusive of all taxes unless stated otherwise.</li>
-			<li>Payment terms: As agreed between the parties.</li>
-			<li>Quality and certification requirements must be strictly adhered to.</li>
-		</ol>
-		{% endif %}
-	</div>
-
-	<table class="footer-table">
-		<tr>
-			<td class="signature-block">
-				<div>For {{ company.company_name }}</div>
-				<br><br><br>
-				<div>Authorized Signatory</div>
-			</td>
-			<td class="contact-block">
-				<div><strong>If found, please contact:</strong></div>
-				<div>{{ company.company_name }}</div>
-				{% if company.phone_no %}<div>{{ company.phone_no }}</div>{% endif %}
-			</td>
-		</tr>
-	</table>
-</div>
-
+<!DOCTYPE html>
+{#- Resolve Ship To (PO):
+    1. the Plant for the destination warehouse (set_warehouse -> Plant):
+       a. Address linked to the plant's default FG warehouse
+       b. else the Plant's own address text
+    2. the Delivery Address (stored display, else the link resolved)
+    3. dispatch address display
+    4. fall back to company billing address -#}
+{%- set ship_to_display = None -%}
+{%- set plant_name = None -%}
+{%- set plant_doc = None -%}
+{%- if doc.get("set_warehouse") -%}
+  {%- set plant_doc = frappe.db.get_value("Plant", {"default_rm_warehouse": doc.get("set_warehouse")}, "name") -%}
+  {%- if not plant_doc -%}
+    {%- set plant_doc = frappe.db.get_value("Plant", {"default_inqa_warehouse": doc.get("set_warehouse")}, "name") -%}
+  {%- endif -%}
+  {%- if not plant_doc -%}
+    {%- set plant_doc = frappe.db.get_value("Plant", {"default_fg_warehouse": doc.get("set_warehouse")}, "name") -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if plant_doc -%}
+  {%- set plant_name = frappe.db.get_value("Plant", plant_doc, "plant_name") -%}
+  {%- set plant_fg_wh = frappe.db.get_value("Plant", plant_doc, "default_fg_warehouse") -%}
+  {%- if plant_fg_wh -%}
+    {%- set wh_addr_name = frappe.db.get_value("Dynamic Link", {"link_doctype": "Warehouse", "link_name": plant_fg_wh, "parenttype": "Address"}, "parent") -%}
+    {%- if wh_addr_name -%}
+      {%- set wh_addr_doc = frappe.get_doc("Address", wh_addr_name) -%}
+      {%- set ship_to_display = wh_addr_doc.get_display() -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if not ship_to_display -%}
+    {%- set plant_addr = frappe.db.get_value("Plant", plant_doc, "address") -%}
+    {%- if plant_addr -%}
+      {%- set ship_to_display = plant_addr -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if not ship_to_display -%}
+  {%- set ship_to_display = doc.get("shipping_address_display") -%}
+  {%- if not ship_to_display and doc.get("shipping_address") -%}
+    {%- set ship_addr_doc = frappe.get_doc("Address", doc.get("shipping_address")) -%}
+    {%- if ship_addr_doc -%}
+      {%- set ship_to_display = ship_addr_doc.get_display() -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if not ship_to_display and doc.get("dispatch_address_display") -%}
+  {%- set ship_to_display = doc.get("dispatch_address_display") -%}
+{%- endif -%}
+{%- if not ship_to_display and doc.billing_address_display -%}
+  {%- set ship_to_display = doc.billing_address_display -%}
+{%- endif -%}
+<html>
+<head>
+<meta charset="utf-8"/>
 <style>
-.print-container { font-family: Arial, sans-serif; font-size: 12px; color: #333; }
-.table-header { width: 100%; }
-.table-header td { vertical-align: top; }
-.logo-cell { width: 18%; }
-.company-logo { max-width: 120px; max-height: 60px; }
-.company-info { width: 42%; }
-.company-info h2 { margin: 0 0 4px 0; font-size: 16px; }
-.doc-title-cell { width: 40%; text-align: right; }
-.doc-title-cell h1 { margin: 0 0 6px 0; font-size: 20px; }
-.doc-meta { text-align: right; }
-.section-table { width: 100%; margin-top: 10px; }
-.section-table td { vertical-align: top; padding: 6px; }
-.supplier-block { width: 50%; }
-.ship-block { width: 50%; }
-h4 { margin: 14px 0 6px 0; font-size: 13px; }
-.items-table { width: 100%; border-collapse: collapse; }
-.items-table th, .items-table td { border: 1px solid #ccc; padding: 5px; }
-.items-table th { background: #f5f5f5; text-align: left; }
+@page { size: A4 portrait; margin: 12mm 12mm 16mm 12mm; }
+body { font-family: "Helvetica Neue", Arial, sans-serif; color: #1a1a1a; font-size: 10.5pt; margin: 0; padding: 0; }
+table { border-collapse: collapse; }
 .text-right { text-align: right; }
-.small { font-size: 10px; }
-.spec-line { font-size: 10px; color: #1a5276; font-weight: bold; margin-top: 3px; }
-.spec-snapshot { font-size: 10px; color: #333; white-space: pre-line; margin-top: 2px; border-left: 2px solid #1a5276; padding-left: 6px; }
-.spec-req { font-size: 10px; color: #555; margin-top: 2px; }
-.text-muted { color: #888; }
-.totals-table { width: 100%; margin-top: 10px; }
-.totals-spacer { width: 50%; }
-.totals-col { width: 50%; }
-.totals-col table { width: 100%; border-collapse: collapse; }
-.totals-col td { border: 1px solid #ccc; padding: 5px; }
-.grand-total td { background: #f5f5f5; }
-.terms-content { margin-top: 4px; }
-.footer-table { width: 100%; margin-top: 30px; }
-.footer-table td { vertical-align: bottom; padding: 6px; }
-.signature-block { width: 60%; }
-.contact-block { width: 40%; }
-hr { border: none; border-top: 1px solid #ccc; margin: 10px 0; }
+.ma-band { background: #7a1010; color: #fff; padding: 8px 14px; width: 100%; }
+.ma-band td { color: #fff; vertical-align: middle; }
+.ma-band-title { font-size: 15pt; font-weight: bold; letter-spacing: 0.5px; }
+.ma-band-ref { font-size: 9.5pt; text-align: right; }
+img.ma-logo-cell { max-width: 160px; max-height: 45px; display: block; }
+.ma-ref-table { width: 100%; margin-left: auto; border-collapse: collapse; }
+.ma-ref-table td { padding: 2px 0; font-size: 9.5pt; white-space: nowrap; }
+.ma-ref-label { color: #6b6b6b; text-align: right; padding-left: 6px !important; }
+.ma-ref-value { text-align: left; padding-left: 8px !important; }
+.ma-parties { width: 100%; margin-top: 8px; table-layout: fixed; }
+.ma-parties td { vertical-align: top; padding: 2px 6px; }
+.ma-parties td + td { border-left: 1px solid #e6d8d8; }
+.ma-col-from { width: 38%; padding-left: 0 !important; }
+.ma-col-bill { width: 30%; }
+.ma-col-ship { width: 32%; padding-right: 0 !important; }
+.ma-party-label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.5px; color: #7a1010; font-weight: bold; margin-bottom: 2px; }
+.ma-party-name { font-weight: bold; font-size: 10pt; }
+.ma-address { font-size: 8pt; color: #444; white-space: pre-line; margin-top: 2px; }
+.ma-contact { font-size: 8pt; color: #444; margin-top: 2px; }
+.ma-callout { width: 100%; margin-top: 14px; border: 1px solid #7a1010; background: #faeaea; }
+.ma-callout td { font-size: 9.5pt; color: #7a1010; padding: 8px 12px; }
+.ma-items-table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+.ma-items-table th { background: #7a1010; color: #fff; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.5px; padding: 7px 8px; text-align: left; }
+.ma-items-table td { border-bottom: 1px solid #e6d8d8; padding: 6px 8px; vertical-align: top; }
+.ma-items-table tr.alt td { background: #fbf2f2; }
+.ma-items-table th.text-right, .ma-items-table td.text-right { text-align: right; }
+.ma-col-sr { width: 5%; } .ma-col-qty { width: 9%; } .ma-col-uom { width: 8%; }
+.ma-col-rate { width: 13%; } .ma-col-amount { width: 15%; } .ma-col-date { width: 12%; }
+.ma-item-name { font-weight: bold; }
+.ma-item-code { font-size: 8.5pt; color: #6b6b6b; }
+.ma-item-desc { font-size: 8.5pt; color: #555; margin-top: 2px; }
+.ma-item-spec { font-size: 8.5pt; color: #7a1010; margin-top: 2px; }
+.ma-item-rev { font-size: 8pt; color: #7a1010; font-weight: bold; margin-top: 2px; }
+.ma-item-snapshot { font-size: 8pt; color: #333; white-space: pre-line; margin-top: 2px; border-left: 2px solid #7a1010; padding-left: 6px; }
+.ma-item-req { font-size: 8.5pt; color: #555; margin-top: 2px; }
+.ma-totals { width: 46%; margin-left: auto; margin-top: 14px; border-collapse: collapse; }
+.ma-totals td { padding: 4px 8px; font-size: 9.5pt; border-bottom: 1px solid #e6d8d8; }
+.ma-totals td:first-child { color: #444; }
+.ma-grand td { background: #fbeaea; color: #7a1010; font-weight: bold; font-size: 11pt; border-top: 2px solid #7a1010; border-bottom: 2px solid #7a1010; }
+.ma-in-words { font-size: 8.5pt; color: #555; font-style: italic; }
+.ma-note-label { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.5px; color: #7a1010; font-weight: bold; margin-bottom: 4px; }
+.ma-note-content { border-left: 3px solid #7a1010; padding: 4px 0 4px 10px; font-size: 9.5pt; color: #333; }
+.ma-terms-content { font-size: 9pt; color: #444; white-space: pre-line; border: 1px solid #e6d8d8; border-left: 3px solid #7a1010; padding: 8px 10px; margin-top: 4px; }
+.ma-sign { margin-top: 36px; width: 100%; }
+.ma-sign td { vertical-align: bottom; font-size: 9.5pt; }
+.ma-sign-line { border-top: 1px solid #333; padding-top: 4px; width: 200px; }
+.ma-footer { margin-top: 20px; border-top: 1px solid #7a1010; padding-top: 6px; width: 100%; }
+.ma-footer td { font-size: 8pt; color: #6b6b6b; }
 </style>
+</head>
+<body>
+<table class="ma-band">
+<tr>
+<td class="ma-band-title">{{ _(doc.get("select_print_heading") or doc.doctype) }}</td>
+<td class="ma-band-ref">{{ doc.name }}</td>
+</tr>
+</table>
+<table style="width: 100%; margin-top: 6px;">
+<tr>
+<td style="width: 55%; vertical-align: top;">
+<img class="ma-logo-cell" src="/assets/maxauto_custom/images/max_logo.png" alt="MaxAuto - Precision Engineering & Components | Connecting Possibilities" />
+</td>
+<td style="width: 45%; vertical-align: top;">
+<table class="ma-ref-table">
+<tr><td class="ma-ref-label">{{ _("PO Date") }}</td><td class="ma-ref-value">{{ frappe.utils.formatdate(doc.transaction_date) }}</td></tr>
+{%- if doc.get("schedule_date") -%}
+<tr><td class="ma-ref-label">{{ _("Delivery Required By") }}</td><td class="ma-ref-value">{{ frappe.utils.formatdate(doc.schedule_date) }}</td></tr>
+{%- endif -%}
+{%- if plant_name -%}
+<tr><td class="ma-ref-label">{{ _("Plant") }}</td><td class="ma-ref-value">{{ plant_name }}</td></tr>
+{%- endif -%}
+</table>
+</td>
+</tr>
+</table>
+<table class="ma-parties">
+<tr>
+<td class="ma-col-from">
+<div class="ma-party-label">{{ _("Purchased From") }}</div>
+<div class="ma-party-name">{{ doc.supplier_name or doc.supplier }}</div>
+{%- if doc.get("address_display") -%}<div class="ma-address">{{ doc.address_display }}</div>{%- endif -%}
+{%- if doc.get("contact_display") -%}<div class="ma-contact">{{ _("Attn") }}: {{ doc.contact_display }}</div>{%- endif -%}
+</td>
+<td class="ma-col-bill">
+<div class="ma-party-label">{{ _("Bill To") }}</div>
+<div class="ma-party-name">{{ doc.company }}</div>
+{%- if doc.billing_address_display -%}<div class="ma-address">{{ doc.billing_address_display }}</div>{%- endif -%}
+</td>
+{%- if ship_to_display -%}
+<td class="ma-col-ship">
+<div class="ma-party-label">{{ _("Ship To") }}</div>
+{%- if plant_name -%}
+<div class="ma-party-name">{{ plant_name }}</div>
+{%- endif -%}
+<div class="ma-address">{{ ship_to_display }}</div>
+</td>
+{%- endif -%}
+</tr>
+</table>
+{%- if doc.get("schedule_date") -%}
+<table class="ma-callout">
+<tr><td>{{ _("Please ensure delivery on or before") }} <b>{{ frappe.utils.formatdate(doc.schedule_date) }}</b></td></tr>
+</table>
+{%- endif -%}
+<table class="ma-items-table">
+<thead>
+<tr>
+<th class="ma-col-sr">{{ _("Sr") }}</th>
+<th>{{ _("Item") }}</th>
+<th class="ma-col-qty text-right">{{ _("Qty") }}</th>
+<th class="ma-col-uom">{{ _("UOM") }}</th>
+<th class="ma-col-rate text-right">{{ _("Rate") }}</th>
+<th class="ma-col-amount text-right">{{ _("Amount") }}</th>
+<th class="ma-col-date">{{ _("Required Date") }}</th>
+</tr>
+</thead>
+<tbody>
+{%- for item in doc.items -%}
+<tr class="{{ "alt" if loop.index is even else "" }}">
+<td class="ma-col-sr">{{ loop.index }}</td>
+<td>
+<div class="ma-item-name">{{ item.item_name or item.item_code }}</div>
+{%- if item.item_code and item.item_name != item.item_code -%}
+<div class="ma-item-code">{{ item.item_code }}</div>
+{%- endif -%}
+{%- if item.description and item.description != item.item_name -%}
+<div class="ma-item-desc">{{ item.description }}</div>
+{%- endif -%}
+{%- if item.get("custom_material_specification") -%}
+<div class="ma-item-spec">{{ item.custom_material_specification }}</div>
+{%- endif -%}
+{%- if item.get("custom_specification_revision") -%}
+<div class="ma-item-rev">{{ _("Revision") }}: {{ item.custom_specification_revision }}</div>
+{%- endif -%}
+{%- if item.get("custom_specification_snapshot") -%}
+<div class="ma-item-snapshot">{{ item.custom_specification_snapshot }}</div>
+{%- endif -%}
+{%- if item.get("custom_additional_requirements") -%}
+<div class="ma-item-req">{{ _("Additional Requirements") }}: {{ item.custom_additional_requirements }}</div>
+{%- endif -%}
+</td>
+<td class="text-right">{{ item.qty }}</td>
+<td>{{ item.uom or item.stock_uom }}</td>
+<td class="text-right">{{ frappe.utils.fmt_money(item.rate, currency=doc.currency) }}</td>
+<td class="text-right">{{ frappe.utils.fmt_money(item.amount, currency=doc.currency) }}</td>
+<td>{{ frappe.utils.formatdate(item.schedule_date) if item.schedule_date else "" }}</td>
+</tr>
+{%- endfor -%}
+</tbody>
+</table>
+<table class="ma-totals">
+<tr><td>{{ _("Net Total") }}</td><td class="text-right">{{ frappe.utils.fmt_money(doc.total, currency=doc.currency) }}</td></tr>
+{%- for tax in doc.taxes -%}
+<tr><td>{{ tax.account_head or tax.description }}</td><td class="text-right">{{ frappe.utils.fmt_money(tax.tax_amount, currency=doc.currency) }}</td></tr>
+{%- endfor -%}
+<tr class="ma-grand"><td>{{ _("Grand Total") }}</td><td class="text-right">{{ frappe.utils.fmt_money(doc.grand_total, currency=doc.currency) }}</td></tr>
+{%- if doc.get("rounding_adjustment") -%}
+<tr><td>{{ _("Rounding Adjustment") }}</td><td class="text-right">{{ frappe.utils.fmt_money(doc.rounding_adjustment, currency=doc.currency) }}</td></tr>
+<tr><td>{{ _("Rounded Total") }}</td><td class="text-right">{{ frappe.utils.fmt_money(doc.rounded_total, currency=doc.currency) }}</td></tr>
+{%- endif -%}
+{%- if doc.get("in_words") -%}
+<tr><td colspan="2" class="ma-in-words">{{ _("In Words") }}: {{ doc.in_words }}</td></tr>
+{%- endif -%}
+</table>
+{%- if doc.get("terms") -%}
+<div style="margin-top: 16px;">
+<div class="ma-note-label">{{ _("Terms and Conditions") }}</div>
+<div class="ma-terms-content">{{ doc.terms }}</div>
+</div>
+{%- else -%}
+<div style="margin-top: 16px;">
+<div class="ma-note-label">{{ _("Terms and Conditions") }}</div>
+<div class="ma-terms-content">
+<ol>
+<li>{{ _("Goods must be delivered as per the schedule date mentioned above.") }}</li>
+<li>{{ _("Prices are inclusive of all taxes unless stated otherwise.") }}</li>
+<li>{{ _("Payment terms: As agreed between the parties.") }}</li>
+<li>{{ _("Quality and certification requirements must be strictly adhered to.") }}</li>
+</ol>
+</div>
+</div>
+{%- endif -%}
+<table class="ma-sign">
+<tr>
+<td class="text-right">
+<div class="ma-sign-line">&nbsp;</div>
+{{ _("For") }} <b>{{ doc.company }}</b><br/>
+{{ _("Authorized Signatory") }}
+</td>
+</tr>
+</table>
+<table class="ma-footer">
+<tr>
+<td>{{ _("This is a computer generated purchase order") }}</td>
+<td class="text-right">{{ _("Precision Engineering & Components") }} &mdash; {{ _("Connecting Possibilities") }}</td>
+</tr>
+</table>
+</body>
+</html>
