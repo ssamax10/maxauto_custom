@@ -47,8 +47,8 @@
   {%- if not ship_to_display -%}
     {%- set plant_addr = frappe.db.get_value("Plant", plant_doc, "address") -%}
     {%- if plant_addr -%}
-      {%- set ship_to_display = plant_addr -%}
-      {%- set bill_to_display = plant_addr -%}
+      {%- set ship_to_display = "<strong>" ~ doc.company ~ "</strong><br>" ~ plant_addr -%}
+      {%- set bill_to_display = ship_to_display -%}
     {%- endif -%}
   {%- endif -%}
 {%- endif -%}
