@@ -7,9 +7,18 @@
     3. dispatch address display
     4. fall back to company billing address -#}
 {%- set ship_to_display = None -%}
+{%- set bill_to_display = None -%}
 {%- set plant_name = None -%}
 {%- set plant_doc = None -%}
-{%- if doc.get("set_warehouse") -%}
+{%- set plant_doc = doc.get("plant") or None -%}
+{%- if not plant_doc and doc.get("items") -%}
+  {%- for it in doc.items -%}
+    {%- if not plant_doc and it.get("plant") -%}
+      {%- set plant_doc = it.get("plant") -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- if not plant_doc and doc.get("set_warehouse") -%}
   {%- set plant_doc = frappe.db.get_value("Plant", {"default_rm_warehouse": doc.get("set_warehouse")}, "name") -%}
   {%- if not plant_doc -%}
     {%- set plant_doc = frappe.db.get_value("Plant", {"default_inqa_warehouse": doc.get("set_warehouse")}, "name") -%}
@@ -25,13 +34,21 @@
     {%- set wh_addr_name = frappe.db.get_value("Dynamic Link", {"link_doctype": "Warehouse", "link_name": plant_fg_wh, "parenttype": "Address"}, "parent") -%}
     {%- if wh_addr_name -%}
       {%- set wh_addr_doc = frappe.get_doc("Address", wh_addr_name) -%}
-      {%- set ship_to_display = wh_addr_doc.get_display() -%}
+      {%- set _disp = wh_addr_doc.get_display() -%}
+      {%- set _parts = _disp.split("\n", 1) -%}
+      {%- if _parts | length > 1 -%}
+        {%- set ship_to_display = "<strong>" ~ _parts[0] ~ "</strong><br>" ~ _parts[1] -%}
+      {%- else -%}
+        {%- set ship_to_display = _disp -%}
+      {%- endif -%}
+      {%- set bill_to_display = ship_to_display -%}
     {%- endif -%}
   {%- endif -%}
   {%- if not ship_to_display -%}
     {%- set plant_addr = frappe.db.get_value("Plant", plant_doc, "address") -%}
     {%- if plant_addr -%}
-      {%- set ship_to_display = plant_addr -%}
+      {%- set ship_to_display = "<strong>" ~ doc.company ~ "</strong><br>" ~ plant_addr -%}
+      {%- set bill_to_display = ship_to_display -%}
     {%- endif -%}
   {%- endif -%}
 {%- endif -%}
@@ -40,9 +57,18 @@
   {%- if not ship_to_display and doc.get("shipping_address") -%}
     {%- set ship_addr_doc = frappe.get_doc("Address", doc.get("shipping_address")) -%}
     {%- if ship_addr_doc -%}
-      {%- set ship_to_display = ship_addr_doc.get_display() -%}
+      {%- set _disp = ship_addr_doc.get_display() -%}
+      {%- set _parts = _disp.split("\n", 1) -%}
+      {%- if _parts | length > 1 -%}
+        {%- set ship_to_display = "<strong>" ~ _parts[0] ~ "</strong><br>" ~ _parts[1] -%}
+      {%- else -%}
+        {%- set ship_to_display = _disp -%}
+      {%- endif -%}
     {%- endif -%}
   {%- endif -%}
+{%- endif -%}
+{%- if not bill_to_display and doc.billing_address_display -%}
+  {%- set bill_to_display = doc.billing_address_display -%}
 {%- endif -%}
 {%- if not ship_to_display and doc.get("dispatch_address_display") -%}
   {%- set ship_to_display = doc.get("dispatch_address_display") -%}
@@ -143,8 +169,10 @@ img.ma-logo-cell { max-width: 160px; max-height: 45px; display: block; }
 </td>
 <td class="ma-col-bill">
 <div class="ma-party-label">{{ _("Bill To") }}</div>
+{%- if not (bill_to_display and bill_to_display.startswith(doc.company)) -%}
 <div class="ma-party-name">{{ doc.company }}</div>
-{%- if doc.billing_address_display -%}<div class="ma-address">{{ doc.billing_address_display }}</div>{%- endif -%}
+{%- endif -%}
+{%- if bill_to_display -%}<div class="ma-address">{{ bill_to_display }}</div>{%- endif -%}
 </td>
 {%- if ship_to_display -%}
 <td class="ma-col-ship">
